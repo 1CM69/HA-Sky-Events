@@ -8,6 +8,8 @@ import math
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 SIZE = 600
+# Clear space around the moon so it does not touch the edges of a card
+MARGIN = 36
 
 
 def moon_png(illumination: float, angle: float, latitude: float, photo: bytes) -> bytes:
@@ -42,6 +44,8 @@ def moon_png(illumination: float, angle: float, latitude: float, photo: bytes) -
     # From south of the equator the whole moon appears upside down
     if latitude < 0:
         moon = moon.transpose(Image.ROTATE_180)
+    canvas = Image.new("RGBA", (SIZE + 2 * MARGIN, SIZE + 2 * MARGIN), (0, 0, 0, 0))
+    canvas.paste(moon, (MARGIN, MARGIN))
     out = BytesIO()
-    moon.save(out, "PNG")
+    canvas.save(out, "PNG")
     return out.getvalue()
