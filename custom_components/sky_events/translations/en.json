@@ -1,0 +1,175 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sky Events",
+        "description": "Uses the location and time zone already set in Home Assistant."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Sky Events is already set up."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "sunrise": {
+        "name": "Sunrise"
+      },
+      "sunset": {
+        "name": "Sunset"
+      },
+      "moonrise": {
+        "name": "Next moonrise"
+      },
+      "moonset": {
+        "name": "Next moonset"
+      },
+      "longest_day": {
+        "name": "Next longest day"
+      },
+      "shortest_day": {
+        "name": "Next shortest day"
+      },
+      "day_length": {
+        "name": "Day length"
+      },
+      "moon_up_length": {
+        "name": "Moon up length"
+      },
+      "solar_eclipse": {
+        "name": "Next solar eclipse"
+      },
+      "solar_eclipse_type": {
+        "name": "Next solar eclipse type",
+        "state": {
+          "partial": "Partial",
+          "annular": "Annular",
+          "total": "Total"
+        }
+      },
+      "lunar_eclipse": {
+        "name": "Next lunar eclipse"
+      },
+      "lunar_eclipse_type": {
+        "name": "Next lunar eclipse type",
+        "state": {
+          "penumbral": "Penumbral",
+          "partial": "Partial",
+          "total": "Total"
+        }
+      },
+      "moon_phase": {
+        "name": "Moon phase",
+        "state": {
+          "new_moon": "New moon",
+          "waxing_crescent": "Waxing crescent",
+          "first_quarter": "First quarter",
+          "waxing_gibbous": "Waxing gibbous",
+          "full_moon": "Full moon",
+          "waning_gibbous": "Waning gibbous",
+          "last_quarter": "Last quarter",
+          "waning_crescent": "Waning crescent"
+        }
+      },
+      "moon_illumination": {
+        "name": "Moon illumination"
+      },
+      "longest_day_length": {
+        "name": "Longest Day Length"
+      },
+      "shortest_day_length": {
+        "name": "Shortest Day Length"
+      },
+      "next_full_moon": {
+        "name": "Next Full Moon"
+      },
+      "next_new_moon": {
+        "name": "Next New Moon"
+      },
+      "next_event": {
+        "name": "Next Event"
+      },
+      "next_event_date": {
+        "name": "Next Event Date"
+      },
+      "moon_transit": {
+        "name": "Next Moon Transit"
+      },
+      "mercury_rise": {
+        "name": "Mercury Rise"
+      },
+      "mercury_transit": {
+        "name": "Mercury Transit"
+      },
+      "mercury_set": {
+        "name": "Mercury Set"
+      },
+      "venus_rise": {
+        "name": "Venus Rise"
+      },
+      "venus_transit": {
+        "name": "Venus Transit"
+      },
+      "venus_set": {
+        "name": "Venus Set"
+      },
+      "mars_rise": {
+        "name": "Mars Rise"
+      },
+      "mars_transit": {
+        "name": "Mars Transit"
+      },
+      "mars_set": {
+        "name": "Mars Set"
+      },
+      "jupiter_rise": {
+        "name": "Jupiter Rise"
+      },
+      "jupiter_transit": {
+        "name": "Jupiter Transit"
+      },
+      "jupiter_set": {
+        "name": "Jupiter Set"
+      },
+      "saturn_rise": {
+        "name": "Saturn Rise"
+      },
+      "saturn_transit": {
+        "name": "Saturn Transit"
+      },
+      "saturn_set": {
+        "name": "Saturn Set"
+      },
+      "uranus_rise": {
+        "name": "Uranus Rise"
+      },
+      "uranus_transit": {
+        "name": "Uranus Transit"
+      },
+      "uranus_set": {
+        "name": "Uranus Set"
+      },
+      "neptune_rise": {
+        "name": "Neptune Rise"
+      },
+      "neptune_transit": {
+        "name": "Neptune Transit"
+      },
+      "neptune_set": {
+        "name": "Neptune Set"
+      },
+      "sun_transit": {
+        "name": "Next Sun Transit"
+      },
+      "pluto_rise": {
+        "name": "Pluto Rise"
+      },
+      "pluto_transit": {
+        "name": "Pluto Transit"
+      },
+      "pluto_set": {
+        "name": "Pluto Set"
+      }
+    }
+  }
+}
