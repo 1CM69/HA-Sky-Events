@@ -19,28 +19,28 @@
         "name": "Sunset"
       },
       "moonrise": {
-        "name": "Next moonrise"
+        "name": "Next Moonrise"
       },
       "moonset": {
-        "name": "Next moonset"
+        "name": "Next Moonset"
       },
       "longest_day": {
-        "name": "Next longest day"
+        "name": "Next Longest Day"
       },
       "shortest_day": {
-        "name": "Next shortest day"
+        "name": "Next Shortest Day"
       },
       "day_length": {
-        "name": "Day length"
+        "name": "Day Length"
       },
       "moon_up_length": {
-        "name": "Moon up length"
+        "name": "Moon up Length"
       },
       "solar_eclipse": {
-        "name": "Next solar eclipse"
+        "name": "Next Solar Eclipse"
       },
       "solar_eclipse_type": {
-        "name": "Next solar eclipse type",
+        "name": "Next Solar Eclipse Type",
         "state": {
           "partial": "Partial",
           "annular": "Annular",
@@ -48,10 +48,10 @@
         }
       },
       "lunar_eclipse": {
-        "name": "Next lunar eclipse"
+        "name": "Next Lunar Eclipse"
       },
       "lunar_eclipse_type": {
-        "name": "Next lunar eclipse type",
+        "name": "Next Lunar Eclipse Type",
         "state": {
           "penumbral": "Penumbral",
           "partial": "Partial",
@@ -59,20 +59,20 @@
         }
       },
       "moon_phase": {
-        "name": "Moon phase",
+        "name": "Moon Phase",
         "state": {
-          "new_moon": "New moon",
-          "waxing_crescent": "Waxing crescent",
-          "first_quarter": "First quarter",
-          "waxing_gibbous": "Waxing gibbous",
-          "full_moon": "Full moon",
-          "waning_gibbous": "Waning gibbous",
-          "last_quarter": "Last quarter",
-          "waning_crescent": "Waning crescent"
+          "new_moon": "New Moon",
+          "waxing_crescent": "Waxing Crescent",
+          "first_quarter": "First Quarter",
+          "waxing_gibbous": "Waxing Gibbous",
+          "full_moon": "Full Moon",
+          "waning_gibbous": "Waning Gibbous",
+          "last_quarter": "Last Quarter",
+          "waning_crescent": "Waning Crescent"
         }
       },
       "moon_illumination": {
-        "name": "Moon illumination"
+        "name": "Moon Illumination"
       },
       "longest_day_length": {
         "name": "Longest Day Length"
