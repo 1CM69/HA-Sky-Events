@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .coordinator import SkyCoordinator
-from .moon_svg import moon_svg
+from .moon_image import moon_png
 
 
 async def async_setup_entry(
@@ -31,7 +31,7 @@ async def async_setup_entry(
 class MoonImage(CoordinatorEntity[SkyCoordinator], ImageEntity):
     _attr_has_entity_name = True
     _attr_name = "Moon Image"
-    _attr_content_type = "image/svg+xml"
+    _attr_content_type = "image/png"
 
     def __init__(
         self,
@@ -49,25 +49,35 @@ class MoonImage(CoordinatorEntity[SkyCoordinator], ImageEntity):
             name="Sky Events",
             entry_type=DeviceEntryType.SERVICE,
         )
-        self._svg = self._draw()
+        self._key = self._current_key()
+        self._png: bytes | None = None
         self._attr_image_last_updated = dt_util.utcnow()
 
-    def _draw(self) -> bytes:
+    def _current_key(self) -> tuple[float, float, float]:
         data = self.coordinator.data
-        return moon_svg(
+        return (
             data["moon_illumination"],
-            data["moon_phase_angle"],
-            self.coordinator.hass.config.latitude,
-            self._photo,
+            data["moon_phase_angle"] > 180,
+            self.coordinator.hass.config.latitude < 0,
         )
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        svg = self._draw()
-        if svg != self._svg:
-            self._svg = svg
+        key = self._current_key()
+        if key != self._key:
+            self._key = key
+            self._png = None
             self._attr_image_last_updated = dt_util.utcnow()
         super()._handle_coordinator_update()
 
     async def async_image(self) -> bytes:
-        return self._svg
+        if self._png is None:
+            data = self.coordinator.data
+            self._png = await self.hass.async_add_executor_job(
+                moon_png,
+                data["moon_illumination"],
+                data["moon_phase_angle"],
+                self.hass.config.latitude,
+                self._photo,
+            )
+        return self._png
