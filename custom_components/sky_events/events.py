@@ -95,11 +95,11 @@ def _equinoxes(now: datetime, tz: tzinfo):
     for year in (now.year, now.year + 1):
         seasons = ast.Seasons(year)
         for name, value in (
-            ("March equinox", seasons.mar_equinox),
-            ("September equinox", seasons.sep_equinox),
+            ("March Equinox", seasons.mar_equinox),
+            ("September Equinox", seasons.sep_equinox),
         ):
             if _dt(value) >= now:
-                yield _event(name, "equinox", _dt(value), tz)
+                yield _event(name, "Equinox", _dt(value), tz)
 
 
 def _earth_orbit(now: datetime, tz: tzinfo):
