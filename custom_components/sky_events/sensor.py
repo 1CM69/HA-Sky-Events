@@ -16,6 +16,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, LUNAR_TYPES, MOON_PHASES, PLANETS, SOLAR_TYPES
 from .coordinator import SkyCoordinator
+from .iss_sensor import ISS_SENSORS, IssSensor
 
 TIMESTAMP = SensorDeviceClass.TIMESTAMP
 DATE = SensorDeviceClass.DATE
@@ -117,6 +118,8 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     async_add_entities(SkySensor(entry.runtime_data, entry, d) for d in SENSORS)
+    iss = hass.data[DOMAIN][entry.entry_id]
+    async_add_entities(IssSensor(iss, entry, f, d) for f, d in ISS_SENSORS)
 
 
 class SkySensor(CoordinatorEntity[SkyCoordinator], SensorEntity):

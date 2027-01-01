@@ -7,7 +7,9 @@ from homeassistant.const import EVENT_CORE_CONFIG_UPDATE, Platform
 from homeassistant.core import Event, HomeAssistant
 from homeassistant.helpers.event import async_track_time_change
 
+from .const import DOMAIN
 from .coordinator import SkyCoordinator
+from .iss_coordinator import IssCoordinator
 
 PLATFORMS = [Platform.IMAGE, Platform.SENSOR]
 
@@ -17,8 +19,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
 
+    # Separate, so a failed download never affects the other sensors
+    iss = IssCoordinator(hass, entry)
+    await iss.async_refresh()
+    hass.data.setdefault(DOMAIN, {})[entry.entry_id] = iss
+
     async def refresh(_: Event | object) -> None:
         await coordinator.async_request_refresh()
+        await iss.async_request_refresh()
 
     # Location/time zone changes, and the start of each new day
     entry.async_on_unload(hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, refresh))
