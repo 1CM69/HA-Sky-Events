@@ -5,9 +5,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Sun, moon, planet and sky event information for your home location, as individual
-Home Assistant entities. No account or API key is needed. Sun, moon, planet and
-event data is calculated locally. ISS passes are also calculated locally, using
-orbit data downloaded from [CelesTrak](https://celestrak.org) twice a day.
+Home Assistant entities.
+No account or API key is needed.
+Sun, moon, planet and event data is calculated locally.
+ISS passes are also calculated locally, using orbit data downloaded from [CelesTrak](https://celestrak.org) twice a day.
 
 ## Contents
 
