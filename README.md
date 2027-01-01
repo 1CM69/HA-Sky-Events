@@ -5,8 +5,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Sun, moon, planet and sky event information for your home location, as individual
-Home Assistant entities. Everything is calculated locally: no cloud service, account
-or API key.
+Home Assistant entities. No account or API key is needed. Sun, moon, planet and
+event data is calculated locally. ISS passes are also calculated locally, using
+orbit data downloaded from [CelesTrak](https://celestrak.org) twice a day.
 
 ## Contents
 
@@ -17,6 +18,7 @@ or API key.
 - [Entities](#entities)
 - [Dashboard examples](#dashboard-examples)
 - [Automation examples](#automation-examples)
+- [ISS pass examples](#iss-pass-examples)
 - [How it works](#how-it-works)
 - [Accuracy and limitations](#accuracy-and-limitations)
 - [Updating and removing](#updating-and-removing)
@@ -33,13 +35,15 @@ or API key.
 - A moon image that matches the current phase
 - Rise, transit and set times for Mercury to Neptune, plus Pluto
 - The next solar and lunar eclipse you can see from home
+- Visible ISS passes for the next 10 days, with direction, height, duration and rating
 - A "Next Event" sensor for meteor showers, clock changes, equinoxes and more
 
 ## Requirements
 
 - Home Assistant 2026.1.0 or newer
 - Your home location and time zone set in Home Assistant
-- Internet access at install time, to fetch the `astronomy-engine` package
+- Internet access at install time, to fetch the `astronomy-engine` and `sgp4`
+  packages, and afterwards for ISS passes
 
 ## Installation
 
@@ -135,6 +139,46 @@ Each body has three timestamp sensors:
 | Pluto | `sensor.sky_events_pluto_rise` | `sensor.sky_events_pluto_transit` | `sensor.sky_events_pluto_set` |
 
 Each shows the next occurrence, so a set time can be earlier than the rise time.
+
+### ISS passes
+
+A pass is listed only when the sky is dark (sun at least 6° below the horizon), the
+ISS is in sunlight and it climbs at least 10° above your horizon. The sensors describe
+the next visible pass, and are `unknown` when none is predicted.
+
+| Entity | Description |
+| --- | --- |
+| `sensor.sky_events_iss_next_pass` | When the ISS first becomes visible |
+| `sensor.sky_events_iss_start_direction` | Compass direction to look at the start, such as `SSW` |
+| `sensor.sky_events_iss_max_elevation` | Highest point above the horizon, in degrees (90° is overhead) |
+| `sensor.sky_events_iss_pass_duration` | How long it is visible, in minutes |
+| `sensor.sky_events_iss_visibility_rating` | `Excellent`, `Good`, `Fair` or `Poor` |
+
+`sensor.sky_events_iss_next_pass` has these attributes:
+
+| Attribute | Description |
+| --- | --- |
+| `start`, `end` | When the visible part begins and ends |
+| `duration` | Visible time in seconds |
+| `direction`, `end_direction` | Compass direction at the start and end |
+| `start_azimuth` | Bearing at the start, in degrees from north |
+| `start_elevation` | Height above the horizon at the start |
+| `start_declination`, `max_declination` | Star-chart declination at the start and highest point |
+| `max_elevation`, `max_time`, `max_direction` | The highest visible point |
+| `magnitude` | Estimated brightness (lower is brighter) |
+| `rating` | Visibility rating |
+| `upcoming` | List of the next 5 passes, with the same details |
+
+The rating is based on estimated brightness and height:
+
+| Rating | Brightness | Maximum elevation |
+| --- | --- | --- |
+| Excellent | -3 or brighter | 50° or more |
+| Good | -2 or brighter | 30° or more |
+| Fair | -1 or brighter | Any |
+| Poor | Fainter than -1 | Any |
+
+A pass gets the best rating for which it meets both limits. Cloud is not considered.
 
 ### Events
 
@@ -267,11 +311,87 @@ actions:
       message: The moon is full.
 ```
 
+## ISS pass examples
+
+### Next pass card
+
+```yaml
+type: markdown
+title: Next ISS pass
+content: |
+  {% set e = 'sensor.sky_events_iss_next_pass' %}
+  {% if states(e) not in ['unknown', 'unavailable'] %}
+  **{{ as_local(as_datetime(states(e))).strftime('%a %-d %b at %H:%M:%S') }}**
+
+  - Look: {{ state_attr(e, 'direction') }}, {{ state_attr(e, 'start_elevation') }}° up
+  - Highest: {{ state_attr(e, 'max_elevation') }}° in the {{ state_attr(e, 'max_direction') }}
+  - Ends: {{ state_attr(e, 'end_direction') }}
+  - Visible for: {{ state_attr(e, 'duration') // 60 }} min {{ state_attr(e, 'duration') % 60 }} s
+  - Rating: {{ state_attr(e, 'rating') }}
+  {% else %}
+  No visible passes predicted.
+  {% endif %}
+```
+
+### Upcoming passes
+
+```yaml
+type: markdown
+title: ISS passes
+content: |
+  {% for p in state_attr('sensor.sky_events_iss_next_pass', 'upcoming') or [] %}
+  - **{{ as_local(as_datetime(p.start)).strftime('%a %-d %b %H:%M') }}**: {{ p.direction }}, up to {{ p.max_elevation }}°, {{ p.rating }}
+  {% else %}
+  No visible passes predicted.
+  {% endfor %}
+```
+
+### All ISS sensors
+
+```yaml
+type: entities
+title: International Space Station
+entities:
+  - sensor.sky_events_iss_next_pass
+  - sensor.sky_events_iss_start_direction
+  - sensor.sky_events_iss_max_elevation
+  - sensor.sky_events_iss_pass_duration
+  - sensor.sky_events_iss_visibility_rating
+```
+
+### Notify 5 minutes before a good pass
+
+```yaml
+alias: ISS pass reminder
+triggers:
+  - trigger: time
+    at:
+      entity_id: sensor.sky_events_iss_next_pass
+      offset: "-00:05:00"
+conditions:
+  - condition: state
+    entity_id: sensor.sky_events_iss_visibility_rating
+    state:
+      - Excellent
+      - Good
+actions:
+  - action: notify.notify
+    data:
+      message: >
+        ISS in 5 minutes. Look {{ state_attr('sensor.sky_events_iss_next_pass', 'direction') }}.
+        It climbs to {{ state_attr('sensor.sky_events_iss_next_pass', 'max_elevation') }}°.
+```
+
 ## How it works
 
 Calculations use [Astronomy Engine](https://github.com/cosinekitty/astronomy).
 Values refresh every 5 minutes, shortly after each rise, set or transit, at midnight,
 and when your Home Assistant location or time zone changes.
+
+For ISS passes, the integration downloads the station's orbit data from CelesTrak
+every 12 hours and saves it. After a failed download it waits at least 3 hours before
+trying again. Passes are then worked out locally every 5 minutes using
+[sgp4](https://pypi.org/project/sgp4/). Your location is not sent to CelesTrak.
 
 ## Accuracy and limitations
 
@@ -286,6 +406,10 @@ and when your Home Assistant location or time zone changes.
   Home Assistant up to date.
 - The moon image does not show the moon's tilt in your sky. South of the equator it
   is drawn upside down, as the moon appears there.
+- ISS passes need an internet connection. If a download fails, the last orbit data is
+  used for up to 14 days, after which the ISS sensors show `unknown`.
+- ISS times further ahead may change, especially after the station adjusts its orbit.
+- ISS brightness and rating are estimates.
 - Pluto is a dwarf planet and needs a telescope to see.
 
 ## Updating and removing
@@ -302,6 +426,8 @@ remove the download from the Marketplace (or delete the folder) and restart.
   exists, restart, and refresh your browser.
 - **Times look wrong:** check the location and time zone under
   **Settings > System > General**.
+- **ISS sensors show `unknown`:** there may be no visible pass in the next 10 days.
+  Otherwise check your internet connection and search the logs for `ISS orbit`.
 - **Old moon image showing:** refresh the browser or restart the companion app.
 - **Errors:** search **Settings > System > Logs** for `sky_events`.
 
@@ -316,13 +442,15 @@ logger:
 ## Contributing
 
 Bug reports and suggestions are welcome through
-[GitHub issues](https://github.com/YOUR_GITHUB_USERNAME/ha-sky-events/issues).
+[GitHub issues](https://github.com/1CM69/HA-Sky-Events/issues).
 Please include your Home Assistant version, the integration version and any log
 messages. Remove your coordinates before posting.
 
 ## Credits
 
 - [Astronomy Engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT)
+- [sgp4](https://github.com/brandon-rhodes/python-sgp4) by Brandon Rhodes (MIT)
+- ISS orbit data from [CelesTrak](https://celestrak.org)
 - Moon photograph: [Credit: NASA/JPL/USGS - PIA00405](https://science.nasa.gov/photojournal/earths-moon/)
 
 ## License
